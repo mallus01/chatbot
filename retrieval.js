@@ -8,6 +8,19 @@
 
   // Scores used to accept a validated answer. Semantic scores are cosine similarities from the embedding model.
   const FAQ_SEM_MIN = 0.92, FAQ_SEM_MARGIN = 0.015, FAQ_WORDS_MIN = 0.7;
+  // Below this closeness of meaning, a question with no keyword in the profile is considered off the profile.
+  const TOPIC_SEM_MIN = 0.86;
+
+  // "Does he know X?", "Has he worked at X?": the question asks whether something is in his background.
+  const ASKS_FACT = /\b(know|knows|use|used|uses|using|master|mastered|work(ed)? (at|for|with|in|on)|experience|experienced|familiar|proficient|certified|certification|led|managed|skills? in|speaks?|stud(y|ied)|connai\w*|maitris\w*|utilis\w*|travaill\w*|experience|certifi\w*|pratiqu\w*|competen\w*|parle|etudi\w*|encadr\w*|dirig\w*|forme a|deja fait)\b/;
+  // Things recruiters often ask about, recognised even without a capital letter. Those found in the profile are fine.
+  const COMMON_TERMS = new Set("sap salesforce servicenow oracle java kotlin swift php laravel symfony ruby rails golang rust scala c++ c# .net dotnet typescript react angular vue vuejs nodejs node.js django flask spring kubernetes terraform ansible jenkins aws azure gcp snowflake databricks spark hadoop kafka tableau qlik looker matlab sas vba cobol mainframe hubspot dynamics odoo sharepoint servicenow trello asana monday notion figma photoshop prince2 pmp itil togaf safe cisco devops cybersecurity cybersecurite tensorflow pytorch mongodb postgresql mysql elasticsearch bloomberg murex german spanish italian chinese mandarin arabic portuguese russian japanese allemand espagnol italien chinois mandarin arabe portugais russe japonais".split(" "));
+  // Broad questions about how he works: the AI can answer them from the profile as a whole.
+  const BROAD = /\b(experiences?|background|achiev\w*|accomplish\w*|organi[sz]\w*|autonom\w*|independent\w*|conflicts?|people|colleagues?|team\w*|different|stand out|unique|migrat\w*|manag\w*|leader\w*|communicat\w*|motivat\w*|proactiv\w*|realisations?|reussites?|conflits?|equipes?|collegues?|differenci\w*|distingu\w*|atouts?|gerer?|gere|leadership|rigoureu\w*|curieu\w*|creati\w*|adapt\w*|profil|profile)\b/;
+  // Personal or unrelated subjects whose words happen to appear elsewhere in the profile ("Clever Age").
+  const OFF_TOPIC = /\b(quel age|son age|his age|how old|married|marie[e]?|enfants?|children|kids|religio\w*|politi(que|cs|cal)|quel temps|weather|meteo)\b/;
+  // Replies that only make sense with what was said before ("yes", "tell me more", "an example?").
+  const FOLLOW_UP = /^(yes|yeah|yep|no|ok|okay|sure|please|go on|continue|thanks?|thank you|hello|hi|hey|great|and|why|how so|oui|ouais|non|d'accord|volontiers|merci|bonjour|salut|super|et|pourquoi|vas-y|allez-y)\b|\b(example|more|detail|details|elaborate|explain|exemple|exemples|plus|davantage|precise[rz]?|developpe[rz]?|expliquer?|expliquez)\b/;
 
   function create(profile, lang) {
     const STOP = new Set((STOP_EN + (lang === "fr" ? " " + STOP_FR : "")).split(" "));
@@ -99,6 +112,32 @@
       return [...perFaq].sort((a, b) => b[1] - a[1]).map(([i, score]) => ({ item: faq[i], score }));
     }
 
+    const vocabulary = norm([profile.core, profile.headline, profile.location, ...docs.flatMap(d => [d.title, d.text, d.keywords.join(" ")]), ...faq.flatMap(f => [f.a, ...f.q]), ...(profile.roles || []).flatMap(r => [r.label, r.pitch])].join(" "));
+    const known = new Set(vocabulary.split(/[^a-z0-9.+#]+/).map(w => w.replace(/^\.+(?!net)|\.+$/g, "")));
+
+    // What the profile cannot answer, checked before the AI is asked so that it has no chance to make something up:
+    //   { terms: ["SAP"] }  the question asks about a tool, company, language… that the profile never mentions
+    //   { terms: [] }       nothing in the profile is close to the question
+    //   null                the profile covers it, or the message only follows up on the previous one
+    function gap(query, qVec = null) {
+      const q = norm(query);
+      if (ASKS_FACT.test(q)) {
+        const terms = [];
+        const words = String(query).match(/[\p{L}\p{N}.+#-]+/gu) || [];
+        words.forEach((raw, i) => {
+          const w = raw.replace(/^[-]+|[.-]+$/g, ""), n = norm(w);
+          const named = i > 0 && /^\p{Lu}/u.test(w) && w.length > 1;
+          if ((named || COMMON_TERMS.has(n)) && !known.has(n) && !known.has(n.replace(/s$/, "")) && !STOP.has(n) && !terms.includes(w)) terms.push(w);
+        });
+        if (terms.length) return { terms };
+      }
+      if (OFF_TOPIC.test(q)) return { terms: [] };
+      if (FOLLOW_UP.test(q.trim()) || BROAD.test(q)) return null;
+      if (keywordScores(query)[0].s >= 3) return null;
+      if (qVec && vec && (faqByMeaning(qVec)[0]?.score ?? 0) >= TOPIC_SEM_MIN) return null;
+      return { terms: [] };
+    }
+
     // Texts to embed once the model is loaded, and where to store the vectors.
     function embeddingJobs() {
       return {
@@ -114,12 +153,13 @@
       };
     }
 
-    return { docs, faq, tokens, retrieve, topScore, findFaq, faqByMeaning, embeddingJobs, setVectors, hasVectors: () => !!vec };
+    return { docs, faq, tokens, retrieve, topScore, findFaq, faqByMeaning, gap, embeddingJobs, setVectors, hasVectors: () => !!vec };
   }
 
   // Checks that an AI answer does not bring facts from nowhere: every number (above 12), email, web address and
   // proper name in the answer must appear in what the model was given (instructions, profile extracts,
   // conversation). Returns the unknown items; the answer is rejected when `ok` is false.
+  // Leave the question out of `allowed` when it asks for a fact, or "Yes, he knows SAP" would pass.
   function groundCheck(answer, allowed) {
     const A = norm(allowed);
     const has = s => A.includes(norm(s));
@@ -140,7 +180,7 @@
       if (!has(w) && !has(w.replace(/s$/, ""))) names.push(w);
     }
     const uniqueNames = [...new Set(names)];
-    return { ok: unknown.length === 0 && uniqueNames.length < 2, unknown, names: uniqueNames };
+    return { ok: unknown.length === 0 && uniqueNames.length === 0, unknown, names: uniqueNames };
   }
 
   // Profile in the chosen language: French texts replace the English ones item by item (same ids); French keywords
@@ -162,5 +202,5 @@
     };
   }
 
-  root.Retrieval = { create, localize, groundCheck, norm, FAQ_SEM_MIN, FAQ_SEM_MARGIN };
+  root.Retrieval = { create, localize, groundCheck, asksFact: q => ASKS_FACT.test(norm(q)), norm, FAQ_SEM_MIN, FAQ_SEM_MARGIN, TOPIC_SEM_MIN };
 })(typeof window !== "undefined" ? window : globalThis);

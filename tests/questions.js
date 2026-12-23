@@ -71,4 +71,25 @@
     { lang: "fr", q: "Comment gère-t-il la pression ?", section: "strengths" },
     { lang: "fr", q: "Qu'a-t-il fait chez Pierre Fabre ?", section: "pierre-fabre", faq: "pierre-fabre" },
   ];
+
+  // Questions the profile cannot answer: the assistant must say so instead of asking the AI.
+  root.OFF_PROFILE_QUESTIONS = [
+    { lang: "en", q: "Does he know SAP?" }, { lang: "en", q: "does he know java" }, { lang: "en", q: "Has he worked at Google?" },
+    { lang: "en", q: "Is he familiar with Kubernetes?" }, { lang: "en", q: "Does he speak German?" }, { lang: "en", q: "Has he used Salesforce?" },
+    { lang: "en", q: "Is he married?" }, { lang: "en", q: "How old is he?" }, { lang: "en", q: "What is his favourite movie?" },
+    { lang: "en", q: "Does he have a criminal record?" }, { lang: "en", q: "What is the weather today?" },
+    { lang: "fr", q: "Connaît-il SAP ?" }, { lang: "fr", q: "il maîtrise java ?" }, { lang: "fr", q: "A-t-il travaillé chez Google ?" },
+    { lang: "fr", q: "A-t-il utilisé Salesforce ?" }, { lang: "fr", q: "Parle-t-il allemand ?" }, { lang: "fr", q: "A-t-il de l'expérience avec Kubernetes ?" },
+    { lang: "fr", q: "Est-il marié ?" }, { lang: "fr", q: "Quel âge a-t-il ?" }, { lang: "fr", q: "Quel est son film préféré ?" },
+    { lang: "fr", q: "A-t-il un casier judiciaire ?" }, { lang: "fr", q: "Quel temps fait-il aujourd'hui ?" },
+  ];
+  // Messages that must still reach the profile or the AI.
+  root.FOLLOW_UPS = [
+    { lang: "en", q: "Yes please" }, { lang: "en", q: "Can you give me an example?" }, { lang: "en", q: "Tell me more" }, { lang: "en", q: "Hello" },
+    { lang: "en", q: "What is his experience?" }, { lang: "en", q: "Is he organised?" }, { lang: "en", q: "How does he deal with conflict?" },
+    { lang: "fr", q: "Quelle est son expérience ?" }, { lang: "fr", q: "Est-il autonome ?" }, { lang: "fr", q: "Quelles sont ses réalisations ?" },
+    { lang: "en", q: "Does he know Power BI?" }, { lang: "en", q: "Would he fit at Capgemini as a project manager?" },
+    { lang: "fr", q: "Oui, volontiers" }, { lang: "fr", q: "Tu peux donner un exemple ?" }, { lang: "fr", q: "Dites-m'en plus" }, { lang: "fr", q: "Bonjour" },
+    { lang: "fr", q: "Connaît-il Power BI ?" }, { lang: "fr", q: "A-t-il travaillé avec Clever Age ?" }, { lang: "fr", q: "A-t-il de l'expérience en Scrum ?" },
+  ];
 })(typeof window !== "undefined" ? window : globalThis);
