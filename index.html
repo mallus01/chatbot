@@ -149,6 +149,9 @@ const T = {
     aiError: "The AI hit an error, so this is a quick answer from the profile.",
     validated: "✓ Verified answer from Mattis's profile",
     guardTag: "The AI's answer mentioned details that are not in the profile, so here is the profile extract instead.",
+    noInfo: "I don't have that information in Mattis's profile, and I'd rather not guess. The best way to know is to ask him directly.",
+    noTerm: "Mattis's profile does not mention **{x}**, and I'd rather not guess. The best way to know is to ask him directly.",
+    noTermNext: "Here is what his profile does say on the subject:",
     semLoading: " · preparing the search by meaning…", semReady: " · search by meaning on",
     statsNote: "To count visits, the site uses GoatCounter (open source, no cookies, hosted in the EU): only the visit itself is recorded anonymously (page, referring site, browser, screen size, country), never your questions.",
   },
@@ -214,6 +217,9 @@ const T = {
     aiError: "L'IA a rencontré une erreur : voici une réponse rapide tirée du profil.",
     validated: "✓ Réponse vérifiée, tirée du profil de Mattis",
     guardTag: "La réponse de l'IA citait des éléments absents du profil : voici l'extrait du profil à la place.",
+    noInfo: "Je n'ai pas cette information dans le profil de Mattis, et je préfère ne pas inventer. Le mieux est de lui poser la question directement.",
+    noTerm: "Le profil de Mattis ne mentionne pas **{x}**, et je préfère ne pas inventer. Le mieux est de lui poser la question directement.",
+    noTermNext: "Voici ce que son profil dit sur le sujet :",
     semLoading: " · préparation de la recherche par le sens…", semReady: " · recherche par le sens activée",
   },
 };
@@ -303,7 +309,7 @@ function rules() {
 Règles :
 - Réponds toujours en français, même si la question est posée dans une autre langue. Vouvoie le recruteur.
 - Parle de Mattis à la troisième personne (« Mattis », « il »). Tu es son assistant, pas Mattis lui-même.
-- Utilise UNIQUEMENT les informations du profil ci-dessous. N'invente jamais d'employeurs, de dates, de chiffres, de certifications, de salaires ni de coordonnées. Si le profil ne répond pas à une question, dis-le honnêtement et propose de contacter Mattis sur LinkedIn (${P.linkedin}).
+- Utilise UNIQUEMENT les informations du profil ci-dessous. N'invente jamais d'employeurs, de dates, de chiffres, de certifications, de salaires ni de coordonnées. Si la réponse n'est pas écrite dans le profil, ne devine pas : réponds seulement « ${t("noInfo")} »
 - Sois chaleureux, confiant et convaincant, mais factuel. Relie son expérience à ce que cherche le recruteur et donne des exemples concrets.
 - Il vise d'abord des postes de chef de projet informatique et reste ouvert aux postes proches (business analyst, consultant AMOA ou fonctionnel, product owner, projets BI et data). Si on t'interroge sur un poste sans rapport, mets honnêtement en avant ses compétences transférables.
 - Réponds court : ${wordLimit()} mots au maximum, en 2 à 5 phrases ou quelques puces. Pas de titres. Termine toujours ta dernière phrase.
@@ -314,7 +320,7 @@ Règles :
 Rules:
 - Always answer in English, even if the question is in another language.
 - Refer to Mattis in the third person ("Mattis", "he"). You are his assistant, not Mattis himself.
-- Use ONLY the facts in the profile below. Never invent employers, dates, numbers, certifications, salary figures or contact details. If the profile does not answer a question, say so honestly and suggest contacting Mattis on LinkedIn (${P.linkedin}).
+- Use ONLY the facts in the profile below. Never invent employers, dates, numbers, certifications, salary figures or contact details. If the answer is not written in the profile, do not guess: reply only "${t("noInfo")}"
 - Be warm, confident and persuasive, but factual. Connect his experience to what the recruiter is looking for and give concrete examples.
 - He targets IT project manager roles first and is open to adjacent roles (business analyst, AMOA/functional consultant, product owner, BI/data projects). If asked about an unrelated role, highlight the transferable skills honestly.
 - Keep answers short: at most ${wordLimit()} words, in 2 to 5 sentences or a few bullet points. No headings. Always finish your last sentence.
@@ -851,6 +857,19 @@ function quickAnswer(q, qVec) {
   return a;
 }
 
+// Says plainly that the profile has no answer, with a button to ask Mattis. When the question names something the
+// profile never mentions but is about a known topic, the matching extract follows.
+const noAnswerText = (q, terms = []) => {
+  if (!terms.length) return t("noInfo");
+  const top = idx.topScore(q);
+  return t("noTerm", { x: terms.join(", ") }) + (top.s >= 3 ? `\n\n${t("noTermNext")}\n**${top.d.title}**\n${top.d.text}` : "");
+};
+function addAskButton(bubble) {
+  bubble.insertAdjacentHTML("beforeend", `<div class="actions"><button type="button" class="btn">${esc(t("contactChip"))}</button></div>`);
+  bubble.querySelector(".actions .btn").onclick = () => ask(t("contactQ"));
+  chat.scrollTop = chat.scrollHeight;
+}
+
 async function ask(q) {
   q = q.trim();
   if (!q || busy || !chatStarted) return;
@@ -872,10 +891,14 @@ async function ask(q) {
   busy = true; sendBtn.disabled = true;
   const qVec = await queryVector(q);
   const faq = idx.findFaq(q, qVec);
+  const gap = faq || isPitch(q) ? null : idx.gap(q, qVec); // checked before the AI, which would make something up
   if (faq) {
     // A validated answer: shown word for word, no AI involved.
     seen.add(faq.item.section);
     await botSay(faq.item.a, tagText(t("validated"), `${faq.item.id} ${faq.score.toFixed(3)} (${faq.how})`));
+  } else if (gap) {
+    const b = await botSay(noAnswerText(q, gap.terms));
+    if (b) addAskButton(b);
   } else {
     const hits = retrieve(q, 3, qVec);
     seen.add(hits[0].id);
@@ -886,7 +909,7 @@ async function ask(q) {
   }
   busy = false; sendBtn.disabled = false;
   if (engineState === "ready") input.focus();
-  afterAnswer(q);
+  if (gap) nextStep(); else afterAnswer(q); // no sales pitch right after "I don't have that information"
 }
 
 async function aiAnswer(q, qVec) {
@@ -901,11 +924,11 @@ async function aiAnswer(q, qVec) {
 
   const bubble = addMsg("bot", "");
   bubble.classList.add("cursor");
-  let text = "", tag = DEBUG ? debugInfo : "";
+  let noAnswer = false, text = "", tag = DEBUG ? debugInfo : "";
   try {
     markBusy("generate", current);
     generating = true; calmScene();
-    const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0.4, top_p: 0.9, max_tokens: BUDGET.maxTokens });
+    const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0.2, top_p: 0.9, max_tokens: BUDGET.maxTokens });
     let cut = false;
     for await (const chunk of stream) {
       text += chunk.choices[0]?.delta?.content || "";
@@ -919,11 +942,13 @@ async function aiAnswer(q, qVec) {
     store.del(CRASHED_KEY); // a full answer went through: the device can handle it
     // Guard: an answer citing a number, name, email or link that the model was not given is replaced by the
     // profile extract.
-    const check = Retrieval.groundCheck(text, [system, ...recent.map(m => m.content), q].join("\n"));
+    const check = Retrieval.groundCheck(text, [system, ...recent.filter(m => m.role === "assistant").map(m => m.content), Retrieval.asksFact(q) ? "" : q].join("\n"));
     if (!check.ok) {
       console.warn("Answer rejected by the guard:", check, text);
-      text = quickAnswer(q, qVec);
-      tag = tagText(t("guardTag"), `${debugInfo} · unknown: ${[...check.unknown, ...check.names].join(", ")}`);
+      // The extract is shown if it clearly deals with the question; otherwise there is no answer to give.
+      noAnswer = !isPitch(q) && idx.topScore(q).s < 3;
+      text = noAnswer ? t("noInfo") : quickAnswer(q, qVec);
+      tag = noAnswer ? "" : tagText(t("guardTag"), `${debugInfo} · unknown: ${[...check.unknown, ...check.names].join(", ")}`);
     }
   } catch (e) {
     console.error(e);
@@ -934,6 +959,7 @@ async function aiAnswer(q, qVec) {
   generating = false; calmScene();
   bubble.innerHTML = render(text) + tagHtml(tag);
   bubble.classList.remove("cursor");
+  if (noAnswer || text.includes(t("noInfo").split(",")[0])) addAskButton(bubble);
   history.push({ role: "assistant", content: text });
 }
 

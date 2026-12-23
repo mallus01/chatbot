@@ -13,7 +13,7 @@ vm.createContext(ctx);
 for (const f of ["knowledge.js", "knowledge-fr.js", "retrieval.js", "tests/questions.js"]) {
   vm.runInContext(fs.readFileSync(path.join(dir, f), "utf8"), ctx, { filename: f });
 }
-const { PROFILE, PROFILE_FR, Retrieval, TEST_QUESTIONS } = ctx.window;
+const { PROFILE, PROFILE_FR, Retrieval, TEST_QUESTIONS, OFF_PROFILE_QUESTIONS, FOLLOW_UPS } = ctx.window;
 
 // Minimum share of questions where the right answer is shown in quick-answer mode (validated answer or top section).
 const MIN_ANSWER_RATE = 0.9;
@@ -47,12 +47,24 @@ for (const lang of ["en", "fr"]) {
   if (answered / qs.length < MIN_ANSWER_RATE) fail(`${lang}: right answer shown for ${pct(answered)} of questions, below ${MIN_ANSWER_RATE * 100}%`);
 }
 
+// ---------- Questions the profile cannot answer ----------
+console.log("\nNo answer in the profile");
+for (const lang of ["en", "fr"]) {
+  const idx = Retrieval.create(Retrieval.localize(PROFILE, PROFILE_FR, lang), lang);
+  const gap = q => (idx.findFaq(q) ? null : idx.gap(q));
+  const of = list => list.filter(t => t.lang === lang);
+  for (const t of of(OFF_PROFILE_QUESTIONS)) if (!gap(t.q)) fail(`"${t.q}" is sent to the AI (${idx.topScore(t.q).d.id} ${idx.topScore(t.q).s.toFixed(1)})`);
+  for (const t of [...of(TEST_QUESTIONS), ...of(FOLLOW_UPS)]) { const g = gap(t.q); if (g) fail(`"${t.q}" gets "no information" ${JSON.stringify(g.terms)}`); }
+  console.log(`  ${lang.toUpperCase()}: ${of(OFF_PROFILE_QUESTIONS).length} off-profile, ${of(TEST_QUESTIONS).length + of(FOLLOW_UPS).length} covered questions checked`);
+}
+
 // ---------- Guard against invented facts ----------
 console.log("\nGuard");
 const allowed = "Mattis worked at Fayat IT on around 80 websites with Clever Age. Jira, Kanban. LinkedIn https://www.linkedin.com/in/mattis-fernandez/";
 const cases = [
   ["Mattis worked at Fayat IT on around 80 websites.", true],
   ["He steered Clever Age in Jira. Want an example?", true],
+  ["He is an expert in Salesforce.", false],
   ["He managed 120 websites at Fayat IT.", false],
   ["He is PMP certified by the Project Management Institute in Toronto.", false],
   ["Reach him at mattis@example.com.", false],

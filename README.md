@@ -58,7 +58,8 @@ A model with 1 to 3 billion parameters can make facts up. Several mechanisms pre
 - **Retrieval-augmented generation (RAG)**: for each question, the model only gets the profile summary and the most relevant sections, with instructions to invent nothing and to refer the recruiter to Mattis when information is missing.
 - **Verified answers**: for frequent questions, an answer reviewed by Mattis is shown word for word, without the AI. It is matched on the question's wording or, on computers, on its meaning (similarity threshold calibrated at 0.92 on the test set).
 - **Hybrid search**: keyword and meaning rankings are merged (reciprocal rank fusion), so a company name typed as is always counts.
-- **Guard**: an AI answer citing a number, proper name, email or link that is not in the information it was given is rejected and replaced by the profile extract.
+- **"I don't have that information"**: when a question is about something the profile never mentions (a tool, a company, a personal subject), the assistant says so and offers to contact Mattis, without asking the AI. Questions it must refuse, and those it must not, are listed in `tests/questions.js`.
+- **Guard**: an AI answer citing a number, proper name, email or link that is not in the information it was given is rejected. The profile extract is shown instead when it clearly deals with the question; otherwise the assistant says it does not have the information.
 
 ### Adapted to each device
 - On phones or computers with little memory, only the smallest model is offered, with a shorter context and shorter answers. If the page crashes for lack of memory, the app detects it on reload and offers a lighter option.

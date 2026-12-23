@@ -49,6 +49,17 @@ function calibration(calib) {
   return `<div class="card"><h3>Seuil des réponses vérifiées par le sens</h3><p>Le bon seuil affiche le plus de bonnes réponses vérifiées avec 0 fausse.</p><table><tr><th>Seuil</th><th>Justes</th><th>Fausses</th></tr>${rows.join("")}</table></div>`;
 }
 
+// Questions the profile cannot answer: the closest meaning must stay under TOPIC_SEM_MIN, or the AI gets them.
+async function offProfile(idx, lang, semantic) {
+  const qs = OFF_PROFILE_QUESTIONS.filter(t => t.lang === lang);
+  const v = semantic ? await Semantic.embed(qs.map(t => t.q), "query") : [];
+  const rows = qs.map((t, n) => {
+    const g = !idx.findFaq(t.q, v[n]) && idx.gap(t.q, v[n]);
+    return `<tr><td class="q">${esc(t.q)}</td><td class="${g ? "ok" : "bad"}">${g ? "✓ dit qu'il n'a pas l'information" : "✗ transmise à l'IA"}</td><td class="muted">${semantic ? idx.faqByMeaning(v[n])[0].score.toFixed(3) : ""}</td></tr>`;
+  });
+  return `<div class="card"><h3>Questions hors profil (seuil ${Retrieval.TOPIC_SEM_MIN})</h3><table>${rows.join("")}</table></div>`;
+}
+
 document.getElementById("run").onclick = async e => {
   e.target.disabled = true; out.innerHTML = "";
   let semantic = true;
@@ -100,6 +111,7 @@ document.getElementById("run").onclick = async e => {
       <tr><td>Réponses vérifiées fausses</td>${stats.map(s => `<td class="${s.wrong ? "bad" : ""}">${s.wrong}</td>`).join("")}</tr>
     </table></div>
     ${semantic ? calibration(calib) : ""}
+    ${await offProfile(idx, lang, semantic)}
     <div class="card"><table><tr><th>Question</th><th>Attendu</th>${modes.map(([name]) => `<th>${name}</th>`).join("")}${semantic ? "<th>Plus proche par le sens</th>" : ""}</tr>${rows.join("")}</table></div>`);
   }
   e.target.disabled = false;
