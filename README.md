@@ -28,7 +28,7 @@ On later visits, only the position step is shown. The "Model & language" button 
 | Interface | Plain HTML, CSS and JavaScript, no framework |
 | Scenery | Canvas drawings and CSS transforms (`scene.js`), no library |
 | Language model | [WebLLM](https://github.com/mlc-ai/web-llm) 0.2.84, which runs the model on the graphics card through **WebGPU** |
-| Models offered | Qwen2.5 1.5B Instruct (~1 GB, default), Ministral 3 3B Instruct from Mistral AI (~2 GB, about 3 GB of graphics memory), Llama 3.2 1B Instruct (~0.7 GB), 4-bit quantised |
+| Models offered | Qwen2.5 1.5B Instruct (~1 GB, default), Llama 3.2 3B Instruct (~2 GB), Llama 3.2 1B Instruct (~0.7 GB), 4-bit quantised |
 | Search by meaning | [Transformers.js](https://github.com/huggingface/transformers.js) 3.8.1 with the multilingual `multilingual-e5-small` model (~120 MB) |
 | Keyword search | Custom code (`retrieval.js`): keywords, titles and weighting by word rarity |
 | Tests | Node.js (`tests/run.mjs`) and GitHub Actions, plus an in-browser test page (`tests.html`) |
