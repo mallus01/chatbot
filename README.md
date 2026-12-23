@@ -25,7 +25,8 @@ On later visits, only the position step is shown. The "Model & language" button 
 
 | Role | Technology |
 |---|---|
-| Interface | Plain HTML, CSS and JavaScript, no framework, in a single file (`index.html`) |
+| Interface | Plain HTML, CSS and JavaScript, no framework |
+| Scenery | Canvas drawings and CSS transforms (`scene.js`), no library |
 | Language model | [WebLLM](https://github.com/mlc-ai/web-llm) 0.2.84, which runs the model on the graphics card through **WebGPU** |
 | Models offered | Qwen2.5 1.5B Instruct (~1 GB, default), Llama 3.2 3B Instruct (~2 GB), Llama 3.2 1B Instruct (~0.7 GB), 4-bit quantised |
 | Search by meaning | [Transformers.js](https://github.com/huggingface/transformers.js) 3.8.1 with the multilingual `multilingual-e5-small` model (~120 MB) |
@@ -66,8 +67,15 @@ A model with 1 to 3 billion parameters can make facts up. Several mechanisms pre
 ### Bilingual
 The whole interface, the profile content, the verified answers and the model's instructions exist in English and French. The chosen language applies to everything.
 
+### A look shared with the portfolio
+The interface is an engraved banknote and a project plan, like [mattisfernandez.com](https://mattisfernandez.com): guilloches and a line-engraved portrait in a medallion, onboarding steps as a small Gantt chart (the model download runs in parallel with the next steps), models as banknotes whose face value is the download size, and the contact card as a cheque.
+
+The layers of the scenery move at different speeds with the steps, the scroll and the mouse. The parallax stops while the AI writes (and while the model loads on phones), so that the graphics card is left to the AI. On small screens the drawings are smaller, and the ones that are no longer visible are freed.
+
+Fonts are served by the site itself (Archivo and Big Shoulders Inline, SIL Open Font License, see `assets/fonts/LICENCES-OFL.txt`).
+
 ### A lively interface
-Steps fade in. Saved answers are typed out word by word, like a generated answer. These animations are turned off when the visitor's system asks for reduced motion.
+Steps slide in. Saved answers are typed out word by word, like a generated answer. These animations are turned off when the visitor's system asks for reduced motion.
 
 ### A conversion funnel
 The chatbot is designed to lead to contact: a pitch tailored to the position, suggested questions that highlight the strengths relevant to it, an always-visible contact button, a contact card at the right moment and a message ready to copy.
@@ -77,6 +85,9 @@ The chatbot is designed to lead to contact: a pitch tailored to the position, su
 | File | Content |
 |---|---|
 | `index.html` | Interface, onboarding steps, model loading, conversion funnel, visitor statistics setting (`STATS_CODE`) |
+| `style.css` | Styles of the assistant and of the legal notice |
+| `scene.js` | Decorative scenery: guilloches, portrait, parallax. The assistant works without it |
+| `assets/` | Engraved portrait and fonts |
 | `legal.html` | Legal notice and privacy policy (French and English), linked at the bottom of every screen; keep it in line with what the site actually does (statistics, storage, third-party services) |
 | `knowledge.js` | The profile in English: summary, sections, verified answers (`faq`), pitches per position (`roles`), funnel texts and contact details |
 | `knowledge-fr.js` | The same in French, with the same `id`s |

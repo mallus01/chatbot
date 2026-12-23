@@ -5,141 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask about Mattis</title>
 <meta name="description" content="Chat with an on-device AI assistant about Mattis Fernandez, junior IT project manager. Runs locally in your browser on your GPU.">
-<style>
-  :root {
-    --bg: #f6f7f9; --panel: #ffffff; --text: #1b1f24; --muted: #5d6673; --border: #e2e5ea;
-    --accent: #2457d6; --accent-text: #ffffff; --accent-soft: #e8eefc; --user: #2457d6; --user-text: #ffffff;
-    --bot: #f0f2f5; --warn-bg: #fff6e0; --warn-text: #7a5300; --ok: #1f8a4c; --ok-soft: #e3f4ea;
-    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.05);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0f1216; --panel: #171b21; --text: #e7eaee; --muted: #9aa3ae; --border: #2a3039;
-      --accent: #6d97ff; --accent-text: #0b1020; --accent-soft: #1d2740; --user: #3a63d8; --user-text: #ffffff;
-      --bot: #20262e; --warn-bg: #3a2f12; --warn-text: #f3d48a; --ok: #4cc283; --ok-soft: #173326; --shadow: none;
-    }
-  }
-  :root[data-theme="dark"] {
-    --bg: #0f1216; --panel: #171b21; --text: #e7eaee; --muted: #9aa3ae; --border: #2a3039;
-    --accent: #6d97ff; --accent-text: #0b1020; --accent-soft: #1d2740; --user: #3a63d8; --user-text: #ffffff;
-    --bot: #20262e; --warn-bg: #3a2f12; --warn-text: #f3d48a; --ok: #4cc283; --ok-soft: #173326; --shadow: none;
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html, body { height: 100%; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-  .app { max-width: 860px; margin: 0 auto; height: 100%; display: flex; flex-direction: column; padding: 16px; gap: 12px; }
-  .chat-ui { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
-  header { display: flex; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
-  .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--accent-text); display: grid; place-items: center; font-weight: 700; font-size: 18px; }
-  .who { min-width: 0; flex: 1; }
-  .who h1 { margin: 0; font-size: 18px; }
-  .who p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
-  .who a { color: var(--accent); text-decoration: none; }
-  .engine { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; box-shadow: var(--shadow); font-size: 13.5px; }
-  .engine-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
-  .dot.ok { background: var(--ok); }
-  .dot.busy { background: var(--accent); animation: pulse 1s infinite alternate; }
-  @keyframes pulse { to { opacity: .3; } }
-  #engineText { flex: 1; min-width: 180px; color: var(--muted); }
-  button, input { font: inherit; }
-  button { cursor: pointer; border: 0; border-radius: 8px; padding: 7px 14px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
-  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--border); }
-  button:disabled { opacity: .5; cursor: default; }
-  .bar { height: 6px; border-radius: 3px; background: var(--border); margin-top: 10px; overflow: hidden; }
-  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-  .warn { margin-top: 10px; background: var(--warn-bg); color: var(--warn-text); border-radius: 8px; padding: 8px 10px; }
-  main { flex: 1; min-height: 0; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
-  .msg { display: flex; margin: 0 0 12px; }
-  .msg.user { justify-content: flex-end; }
-  .bubble { max-width: 85%; padding: 10px 14px; border-radius: 14px; background: var(--bot); overflow-wrap: anywhere; }
-  .msg.user .bubble { background: var(--user); color: var(--user-text); border-bottom-right-radius: 4px; }
-  .msg.bot .bubble { border-bottom-left-radius: 4px; }
-  .bubble p { margin: 0 0 8px; } .bubble p:last-child { margin-bottom: 0; }
-  .bubble ul { margin: 4px 0 8px; padding-left: 20px; }
-  .bubble a { color: var(--accent); }
-  .msg.user .bubble a { color: inherit; }
-  .tag { display: inline-block; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .fade-in { animation: fadeIn .35s ease-out; }
-  @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
-  .cursor:empty::after, .cursor > p:last-child::after, .cursor > ul:last-child > li:last-child::after { content: "▍"; animation: pulse .6s infinite alternate; }
-  .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
-  .chip { background: var(--accent-soft); color: var(--accent); border: 0; font-weight: 500; border-radius: 999px; padding: 6px 12px; font-size: 13.5px; white-space: nowrap; flex: none; }
-  form { display: flex; gap: 8px; }
-  textarea { flex: 1; min-width: 0; resize: none; font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; height: 46px; max-height: 140px; }
-  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-  .chip.primary { background: var(--accent); color: var(--accent-text); font-weight: 600; }
-  .chips-hint { flex: none; align-self: center; color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .btn { display: inline-block; text-decoration: none; border-radius: 8px; padding: 7px 14px; font-weight: 600; font-size: 14px; background: var(--accent); color: var(--accent-text) !important; border: 0; cursor: pointer; }
-  .btn.ghost { background: transparent; color: var(--accent) !important; border: 1px solid var(--border); }
-  .quote { border-left: 3px solid var(--accent); background: var(--panel); border-radius: 6px; padding: 8px 10px; margin: 8px 0 0; font-size: 14px; }
-  #contactTop { flex: none; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; }
-  .legal { margin: -4px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
-  .legal a { color: inherit; }
-
-  /* Onboarding steps */
-  .wizard { flex: 1; min-height: 0; overflow-y: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
-  .wizard > * { max-width: 620px; margin-left: auto; margin-right: auto; }
-  .wz-count { margin-top: 0; margin-bottom: 4px; color: var(--muted); font-size: 13px; font-weight: 600; }
-  .wz-dots { display: flex; gap: 6px; margin-bottom: 14px; }
-  .wz-dots span { height: 4px; flex: 1; border-radius: 2px; background: var(--border); }
-  .wz-dots span.on { background: var(--accent); }
-  .wizard h2 { font-size: 20px; margin: 0 0 6px; }
-  .wizard .muted { color: var(--muted); margin: 0 0 12px; }
-  .wizard .small { font-size: 13px; }
-  .about { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 0 18px; }
-  .about h2 { margin-top: 0; }
-  .about p { margin: 0 0 8px; }
-  .about p:last-child { margin: 0; font-weight: 600; }
-  .device { background: var(--bot); border-radius: 10px; padding: 8px 12px; font-size: 13.5px; margin: 0 0 14px; }
-  .opts { display: grid; gap: 10px; }
-  .opt { display: block; width: 100%; text-align: left; background: var(--panel); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px; font-weight: 400; }
-  .opt:hover { border-color: var(--accent); }
-  .opt.selected { border-color: var(--accent); background: var(--accent-soft); }
-  .opt-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-  .opt-meta { color: var(--muted); font-size: 13px; }
-  .opt-desc { display: block; margin-top: 4px; font-size: 14px; }
-  .opt-meter { display: block; margin-top: 4px; color: var(--muted); font-size: 12.5px; }
-  .opt-meter b { color: var(--accent); font-weight: 400; letter-spacing: 1px; }
-  .badge { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 2px 8px; background: var(--accent); color: var(--accent-text); }
-  .badge.soft { background: var(--ok-soft); color: var(--ok); }
-  .wz-warn { margin-top: 12px; background: var(--warn-bg); color: var(--warn-text); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
-  .wz-dl { background: var(--bot); border-radius: 10px; padding: 10px 12px; margin: 0 0 16px; font-size: 13.5px; }
-  .wz-dl p { margin: 0; color: var(--muted); }
-  .wz-dl.ok p { color: var(--ok); font-weight: 600; }
-  .wz-dl .bar { margin-top: 8px; }
-  .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .langs .opt { text-align: center; font-size: 16px; font-weight: 600; padding: 16px; }
-  .wz-label { font-weight: 600; margin: 16px 0 8px; }
-  .wz-roles { display: flex; flex-wrap: wrap; gap: 8px; }
-  .wz-roles .chip { border: 1.5px solid transparent; }
-  .wz-roles .chip.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); }
-  .wz-other { width: 100%; margin-top: 10px; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
-  .wz-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-  .wz-actions .ghost { margin-right: auto; }
-
-  @media (max-width: 560px) {
-    .app { padding: 10px 16px; }
-    .bubble { max-width: 92%; }
-    .who .place { display: none; }
-    header { padding: 10px 12px; gap: 10px; }
-    .avatar { width: 38px; height: 38px; font-size: 15px; }
-    .who h1 { font-size: 16px; }
-    #headline { display: none; }
-    #contactTop { padding: 6px 10px; font-size: 13.5px; }
-    .engine { padding: 10px 12px; font-size: 12.5px; }
-    .warn { padding: 6px 8px; }
-    .wizard { padding: 16px 14px; }
-    .wizard h2 { font-size: 18px; }
-  }
-</style>
+<meta name="theme-color" content="#f3f4e8">
+<link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/big-shoulders-inline.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 <script src="knowledge.js"></script>
 <script src="knowledge-fr.js"></script>
 <script src="retrieval.js"></script>
@@ -152,15 +21,29 @@ window.STATS_CODE = "mattis-chatbot";
 </script>
 </head>
 <body>
+<!-- Scenery, drawn and moved by scene.js -->
+<div class="scene" aria-hidden="true">
+  <canvas class="s-waves"></canvas>
+  <div class="spin s-corner"><canvas></canvas></div>
+  <div class="spin s-a"><canvas></canvas></div>
+  <div class="spin s-b"><canvas></canvas></div>
+  <div class="veil l"></div><div class="veil r"></div>
+  <div class="portal">
+    <canvas class="s-deep"></canvas>
+    <div class="spin s-drift"><canvas></canvas></div>
+    <div class="spin s-ring"><canvas></canvas></div>
+    <div class="s-face"><picture><source media="(max-width: 899px)" srcset="assets/portrait-small.webp"><img src="assets/portrait.webp" alt=""></picture></div>
+  </div>
+</div>
 <div class="app">
   <header>
-    <div class="avatar" aria-hidden="true">MF</div>
+    <div class="logo" aria-hidden="true">MF</div>
     <div class="who">
       <h1 id="name">Mattis Fernandez</h1>
       <p id="headline"></p>
       <p class="loc"><span class="place"><span id="location"></span> · </span><a id="linkedin" target="_blank" rel="noopener">LinkedIn</a></p>
     </div>
-    <button id="contactTop" type="button">Contact Mattis</button>
+    <button id="contactTop" class="btn dark" type="button">Contact Mattis</button>
   </header>
 
   <section class="wizard" id="wizard" aria-live="polite" hidden></section>
@@ -170,20 +53,21 @@ window.STATS_CODE = "mattis-chatbot";
       <div class="engine-row">
         <span class="dot" id="dot"></span>
         <span id="engineText">Checking your device…</span>
-        <button id="startBtn" type="button" hidden></button>
-        <button id="settingsBtn" type="button" class="ghost" hidden></button>
+        <button id="startBtn" type="button" class="btn" hidden></button>
+        <button id="settingsBtn" type="button" class="btn ghost" hidden></button>
       </div>
       <div class="bar" id="bar" hidden><div></div></div>
       <div class="warn" id="warn" hidden></div>
     </section>
 
     <main id="chat" aria-live="polite"></main>
+    <div class="thread" aria-hidden="true"><i></i></div>
 
     <div class="chips" id="chips"></div>
 
     <form id="form">
       <textarea id="input" rows="1"></textarea>
-      <button type="submit" id="sendBtn"></button>
+      <button type="submit" id="sendBtn" class="btn"></button>
     </form>
     <footer id="footer"></footer>
   </div>
@@ -191,6 +75,7 @@ window.STATS_CODE = "mattis-chatbot";
   <p class="legal"><a id="legalLink" href="legal.html" target="_blank" rel="noopener"></a></p>
 </div>
 
+<script src="scene.js"></script>
 <script type="module">
 const WEBLLM_URL = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.84/+esm";
 const BASE = window.PROFILE, FR = window.PROFILE_FR;
@@ -222,6 +107,8 @@ const T = {
     crashLight: "The AI assistant needed more memory than this device could give it, so the page reloaded. Quick answers are selected; you can still try the lightest model.",
     crashHeavy: "The previous AI model was too heavy for this device, so the page reloaded. The lightest model is now selected.",
     stepOf: "Step {n} of {total}",
+    planTitle: "Project plan", plan1: "Model", plan2: "Language", plan3: "Position", planDl: "Download", planGoal: "Chat",
+    chequeTitle: "Let's work together", chequeTo: "Pay to", chequeTeam: "Your team", chequeFor: "For", chequeFrom: "Valid from", chequeNow: "Immediately",
     s1Title: "Choose the AI model",
     aboutTitle: "Why this assistant?",
     aboutWhy: "Mattis built this assistant so recruiters can get to know his profile in a few minutes: ask anything about his experience, skills or availability, get an answer right away, then contact him in one click for more details.",
@@ -285,6 +172,8 @@ const T = {
     crashLight: "L'assistant IA a demandé plus de mémoire que cet appareil ne pouvait en donner, la page s'est donc rechargée. Les réponses rapides sont sélectionnées ; vous pouvez quand même essayer le modèle le plus léger.",
     crashHeavy: "Le modèle précédent était trop lourd pour cet appareil, la page s'est donc rechargée. Le modèle le plus léger est maintenant sélectionné.",
     stepOf: "Étape {n} sur {total}",
+    planTitle: "Planning du projet", plan1: "Modèle", plan2: "Langue", plan3: "Poste", planDl: "Téléchargement", planGoal: "Discussion",
+    chequeTitle: "Travaillons ensemble", chequeTo: "À l'ordre de", chequeTeam: "Votre équipe", chequeFor: "Objet", chequeFrom: "Valable", chequeNow: "Immédiatement",
     s1Title: "Choisissez le modèle d'IA",
     aboutTitle: "Pourquoi cet assistant ?",
     aboutWhy: "Mattis a conçu cet assistant pour que les recruteurs découvrent son profil en quelques minutes : posez n'importe quelle question sur son expérience, ses compétences ou sa disponibilité, obtenez une réponse tout de suite, puis contactez-le en un clic pour avoir plus de détails.",
@@ -477,13 +366,14 @@ function render(md) {
   if (list) out.push(`<ul>${list.join("")}</ul>`);
   return out.join("");
 }
+const tagHtml = tag => tag ? `<span class="tag${tag.startsWith(t("validated")) ? " ok" : ""}">${esc(tag)}</span>` : "";
 function addMsg(role, text, tag) {
   const wrap = document.createElement("div");
   wrap.className = `msg ${role}`;
   const b = document.createElement("div");
   b.className = "bubble";
   b.innerHTML = render(text);
-  if (tag) b.insertAdjacentHTML("beforeend", `<span class="tag">${esc(tag)}</span>`);
+  if (tag) b.insertAdjacentHTML("beforeend", tagHtml(tag));
   wrap.appendChild(b); chat.appendChild(wrap);
   chat.scrollTop = chat.scrollHeight;
   return b;
@@ -548,7 +438,7 @@ async function typeOut(text, tag) {
     await sleep(30);
   }
   b.classList.remove("cursor");
-  b.innerHTML = render(text) + (tag ? `<span class="tag">${esc(tag)}</span>` : "");
+  b.innerHTML = render(text) + tagHtml(tag);
   chat.scrollTop = chat.scrollHeight;
   return b;
 }
@@ -588,16 +478,18 @@ function showContact() {
   const named = lead.role && lead.role.id !== "other" || lead.role?.custom;
   const msg = named ? F.message.replace("{role}", t("roleA", { role: lead.role.label })) : F.messageGeneral;
   const subject = encodeURIComponent(t("subject", { role: lead.role ? lead.role.label : t("itRole") }));
-  let html = render(t("contactIntro"));
+  const field = (k, v) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`;
+  let html = `<h2>${esc(t("chequeTitle"))}</h2><dl>${field(t("chequeTo"), t("chequeTeam"))}${field(t("chequeFrom"), t("chequeNow"))}${named ? field(t("chequeFor"), lead.role.label) : ""}</dl>`;
+  html += render(t("contactIntro"));
   html += `<div class="actions">`;
   if (C.linkedin) html += `<a class="btn" href="${esc(C.linkedin)}" target="_blank" rel="noopener">${esc(t("linkedinBtn"))}</a>`;
   if (C.email) html += `<a class="btn ghost" href="mailto:${esc(C.email)}?subject=${subject}&body=${encodeURIComponent(msg)}">${esc(t("emailBtn", { e: C.email }))}</a>`;
   if (C.phone) html += `<a class="btn ghost" href="tel:${esc(C.phone.replace(/\s/g, ""))}">${esc(t("callBtn", { p: C.phone }))}</a>`;
   if (C.cv) html += `<a class="btn ghost" href="${esc(C.cv)}" download>${esc(t("cvBtn"))}</a>`;
   html += `</div>`;
-  html += `<p style="margin-top:10px">${esc(t("readyMsg"))}</p><div class="quote">${esc(msg)}</div><div class="actions"><button class="btn ghost" data-a="copy">${esc(t("copy"))}</button></div>`;
+  html += `<p class="ready">${esc(t("readyMsg"))}</p><div class="quote">${esc(msg)}</div><div class="actions"><button class="btn ghost" data-a="copy">${esc(t("copy"))}</button></div>`;
   const wrap = document.createElement("div"); wrap.className = "msg bot";
-  const b = document.createElement("div"); b.className = "bubble"; b.innerHTML = html;
+  const b = document.createElement("div"); b.className = "bubble cheque"; b.innerHTML = html;
   wrap.appendChild(b); chat.appendChild(wrap); chat.scrollTop = chat.scrollHeight;
   b.querySelector('[data-a="copy"]').onclick = async e => {
     try { await navigator.clipboard.writeText(msg); e.target.textContent = t("copied"); } catch { e.target.textContent = t("copyFail"); }
@@ -657,6 +549,7 @@ function refreshEngine() {
   const msg = s === "unsupported" ? t(device.reason || "noWebgpu") : s === "failed" ? loadError : "";
   w.textContent = msg; w.hidden = !msg;
   fillDl();
+  calmScene();
 }
 
 async function loadModel(i) {
@@ -707,6 +600,16 @@ async function startSemantic() {
   refreshEngine();
 }
 
+// The scenery follows the scroll. It stands still while the AI writes, and on phones while the model loads, so that
+// the graphics card is left to the AI.
+function followScroll(box) {
+  const max = box.scrollHeight - box.clientHeight;
+  window.Scene?.scroll(box.scrollTop, max > 4 ? box.scrollTop / max : 1);
+}
+for (const box of [wizard, chat]) box.addEventListener("scroll", () => followScroll(box), { passive: true });
+let generating = false;
+const calmScene = () => window.Scene?.calm(generating || (LOW_MEM && engineState === "loading"));
+
 // ---------- Onboarding steps ----------
 // 1 = model, 2 = language (while the model downloads), 3 = position. Revisits only show step 3.
 const wz = { steps: [], idx: 0, mode: "onboard", model: null, recruiting: null, role: null, other: "", crash: null, langAtOpen: null, modelAtOpen: null };
@@ -718,51 +621,53 @@ function showWizard(steps, mode) {
   renderWizard();
 }
 
-const dots = n => `<b aria-label="${n}/3">${"●".repeat(n)}${"○".repeat(3 - n)}</b>`;
+const pips = n => `<span class="pips" role="img" aria-label="${n}/3">${[1, 2, 3].map(i => `<i${i <= n ? ' class="on"' : ""}></i>`).join("")}</span>`;
+// The download size is printed on each model card like the face value of a banknote.
+const faceValue = size => { const [n, unit] = size.split(" "); return `<span class="value">${esc(n)} <small>${esc(unit)}</small></span>`; };
 
 function stepModel() {
-  let h = wz.mode === "settings" ? "" : `<div class="about"><h2>${esc(t("aboutTitle"))}</h2><p>${esc(t("aboutWhy"))}</p><p>${esc(t("aboutHow"))}</p><p>${esc(t("aboutPrivacy"))}${STATS ? " " + esc(t("statsNote")) : ""}</p></div>`;
+  let h = wz.mode === "settings" ? "" : `<div class="about"><h2 class="hero">${esc(t("title"))}</h2><h3>${esc(t("aboutTitle"))}</h3><p class="why">${esc(t("aboutWhy"))}</p><div class="two"><p>${esc(t("aboutHow"))}</p><p><strong>${esc(t("aboutPrivacy"))}</strong>${STATS ? " " + esc(t("statsNote")) : ""}</p></div></div>`;
   h += `<h2>${esc(t("s1Title"))}</h2>`;
   if (!device.probed) return h + `<p class="muted">${esc(t("checking"))}</p>`;
   h += `<p class="muted">${esc(t("s1Intro"))}</p>`;
   h += `<p class="device">${esc(device.gpu ? t(IS_MOBILE ? "devMobile" : LOW_MEM ? "devLowMem" : "devDesktop") : t(device.reason))}</p>`;
-  if (wz.crash) h += `<div class="wz-warn" style="margin:0 0 14px">${esc(t(wz.crash.model === LIGHTEST || LOW_MEM ? "crashLight" : "crashHeavy"))}</div>`;
+  if (wz.crash) h += `<div class="wz-warn" style="margin:0 0 22px">${esc(t(wz.crash.model === LIGHTEST || LOW_MEM ? "crashLight" : "crashHeavy"))}</div>`;
   const opts = device.gpu ? [...OFFERED, "quick"] : ["quick"];
   h += `<div class="opts">`;
   for (const o of opts) {
     const sel = wz.model === o, rec = o === (device.gpu ? RECOMMENDED : "quick");
     const badges = (rec ? `<span class="badge">${esc(t("recommended"))}</span>` : "") ;
     if (o === "quick") {
-      h += `<button type="button" class="opt${sel ? " selected" : ""}" data-act="model" data-v="quick" aria-pressed="${sel}"><span class="opt-head"><strong>${esc(t("qName"))}</strong><span class="opt-meta">${esc(t("qMeta"))}</span>${badges}</span><span class="opt-desc">${esc(t("qDesc"))}</span></button>`;
+      h += `<button type="button" class="opt t3${sel ? " selected" : ""}" data-act="model" data-v="quick" aria-pressed="${sel}">${badges}${faceValue(LANG === "fr" ? "0 Go" : "0 GB")}<strong>${esc(t("qName"))}</strong><span class="opt-meta">${esc(t("qMeta"))}</span><span class="opt-desc">${esc(t("qDesc"))}</span></button>`;
     } else {
       const m = MODELS[o];
-      h += `<button type="button" class="opt${sel ? " selected" : ""}" data-act="model" data-v="${o}" aria-pressed="${sel}"><span class="opt-head"><strong>${esc(t(`m${o}name`))}</strong><span class="opt-meta">${esc(m.short)} · ${esc(m.size[LANG])}</span>${badges}</span><span class="opt-desc">${esc(t(`m${o}desc`))}</span><span class="opt-meter">${esc(t("speed"))} ${dots(m.speed)} · ${esc(t("accuracy"))} ${dots(m.quality)}</span></button>`;
+      h += `<button type="button" class="opt t${o}${sel ? " selected" : ""}" data-act="model" data-v="${o}" aria-pressed="${sel}">${badges}${faceValue(m.size[LANG])}<strong>${esc(t(`m${o}name`))}</strong><span class="opt-meta">${esc(m.short)}</span><span class="opt-desc">${esc(t(`m${o}desc`))}</span><span class="opt-meter">${esc(t("speed"))} ${pips(m.speed)}${esc(t("accuracy"))} ${pips(m.quality)}</span></button>`;
     }
   }
   h += `</div>`;
   const warn = wz.model === BIGGEST ? "warnBig" : wz.model === LIGHTEST ? "warnSmall" : wz.model === "quick" && device.gpu ? "warnQuick" : "";
   if (warn) h += `<div class="wz-warn">${esc(t(warn))}</div>`;
   const nextLabel = typeof wz.model === "number" && wz.mode !== "settings" ? t("downloadContinue") : t("next");
-  h += `<div class="wz-actions">${wz.mode === "settings" ? `<button type="button" class="ghost" data-act="cancel">${esc(t("cancel"))}</button>` : ""}<button type="button" data-act="next"${wz.model === null ? " disabled" : ""}>${esc(nextLabel)}</button></div>`;
+  h += `<div class="wz-actions">${wz.mode === "settings" ? `<button type="button" class="btn ghost" data-act="cancel">${esc(t("cancel"))}</button>` : ""}<button type="button" class="btn" data-act="next"${wz.model === null ? " disabled" : ""}>${esc(nextLabel)}</button></div>`;
   return h;
 }
 
 function stepLang() {
-  let h = `<h2>${esc(t("s2Title"))}</h2><div id="wzDl"></div><div class="langs">`;
+  let h = `<h2>${esc(t("s2Title"))}</h2><div id="wzDl"></div><div class="opts langs">`;
   for (const [v, label] of [["en", "English"], ["fr", "Français"]]) {
     if (v === "fr" && !FR) continue;
-    h += `<button type="button" class="opt${LANG === v ? " selected" : ""}" data-act="lang" data-v="${v}" lang="${v}" aria-pressed="${LANG === v}">${label}</button>`;
+    h += `<button type="button" class="opt big ${v === "en" ? "t0" : "t1"}${LANG === v ? " selected" : ""}" data-act="lang" data-v="${v}" lang="${v}" aria-pressed="${LANG === v}"><strong>${label}</strong></button>`;
   }
   h += `</div>`;
   const last = wz.idx === wz.steps.length - 1;
-  h += `<div class="wz-actions">${canGoBack() ? `<button type="button" class="ghost" data-act="back">${esc(t("back"))}</button>` : ""}<button type="button" data-act="next">${esc(last ? t("apply") : t("next"))}</button></div>`;
+  h += `<div class="wz-actions">${canGoBack() ? `<button type="button" class="btn ghost" data-act="back">${esc(t("back"))}</button>` : ""}<button type="button" class="btn" data-act="next">${esc(last ? t("apply") : t("next"))}</button></div>`;
   return h;
 }
 
 function stepRole() {
   const roles = localize(LANG).roles.filter(r => r.id !== "other");
   let h = `<h2>${esc(t("s3Title"))}</h2><div id="wzDl"></div><div class="opts">`;
-  for (const v of ["yes", "no"]) h += `<button type="button" class="opt${wz.recruiting === v ? " selected" : ""}" data-act="recruit" data-v="${v}" aria-pressed="${wz.recruiting === v}"><strong>${esc(t(v))}</strong></button>`;
+  for (const v of ["yes", "no"]) h += `<button type="button" class="opt flat ${v === "yes" ? "t0" : "t2"}${wz.recruiting === v ? " selected" : ""}" data-act="recruit" data-v="${v}" aria-pressed="${wz.recruiting === v}"><strong>${esc(t(v))}</strong></button>`;
   h += `</div>`;
   if (wz.recruiting === "yes") {
     h += `<p class="wz-label">${esc(t("whichRole"))}</p><div class="wz-roles">`;
@@ -770,22 +675,32 @@ function stepRole() {
     h += `<button type="button" class="chip${wz.role === "other" ? " selected" : ""}" data-act="role" data-v="other">${esc(t("other"))}</button></div>`;
     if (wz.role === "other") h += `<input class="wz-other" id="wzOther" maxlength="80" placeholder="${esc(t("otherPh"))}" value="${esc(wz.other)}" aria-label="${esc(t("otherPh"))}">`;
   }
-  h += `<div class="wz-actions">${canGoBack() ? `<button type="button" class="ghost" data-act="back">${esc(t("back"))}</button>` : ""}<button type="button" data-act="start"${roleReady() ? "" : " disabled"}>${esc(t("startChat"))}</button></div>`;
+  h += `<div class="wz-actions">${canGoBack() ? `<button type="button" class="btn ghost" data-act="back">${esc(t("back"))}</button>` : ""}<button type="button" class="btn" data-act="start"${roleReady() ? "" : " disabled"}>${esc(t("startChat"))}</button></div>`;
   return h;
 }
 const roleReady = () => wz.recruiting === "no" || (wz.recruiting === "yes" && wz.role && (wz.role !== "other" || wz.other.trim()));
 // Going back to the model step is not possible once a download has started.
 const canGoBack = () => wz.idx > 0 && !(wz.steps[wz.idx - 1] === 1 && wz.mode !== "settings" && (engineState === "loading" || engineState === "ready"));
 
+// The steps as a small Gantt chart: one bar per step, and the model download running alongside the last two.
+function planHtml() {
+  const n = wz.steps.length;
+  let h = `<div class="plan" style="--n:${n}" role="img" aria-label="${esc(`${t("planTitle")} · ${t("stepOf", { n: wz.idx + 1, total: n })}`)}">`;
+  wz.steps.forEach((s, i) => { h += `<div class="${i < wz.idx ? "done" : i === wz.idx ? "now" : ""}" style="grid-area:${i + 1}/${i + 1}">${i + 1}. ${esc(t("plan" + s))}</div>`; });
+  return h + `<div class="dl" id="planDl" style="grid-area:1/2/2/${n + 1}" hidden></div><div class="goal" style="grid-area:${n}/${n + 1}">${esc(t("planGoal"))}</div></div>`;
+}
+
 function renderWizard() {
   const step = wz.steps[wz.idx];
   let h = "";
-  if (wz.steps.length > 1) h += `<p class="wz-count">${esc(t("stepOf", { n: wz.idx + 1, total: wz.steps.length }))}</p><div class="wz-dots">${wz.steps.map((_, i) => `<span class="${i <= wz.idx ? "on" : ""}"></span>`).join("")}</div>`;
+  if (wz.steps.length > 1) h += planHtml();
   // Fade in when the step changes, not when an option is picked on the same step.
   const fade = wz.shown !== `${wz.mode}:${wz.idx}:${step}` ? " fade-in" : "";
   wz.shown = `${wz.mode}:${wz.idx}:${step}`;
   h += `<div class="wz-body${fade}">${{ 1: stepModel, 2: stepLang, 3: stepRole }[step]()}</div>`;
   wizard.innerHTML = h;
+  if (fade) wizard.scrollTop = 0;
+  window.Scene?.go(step);
   fillDl();
   const other = $("wzOther");
   if (other) other.oninput = () => { wz.other = other.value; wizard.querySelector('[data-act="start"]').disabled = !roleReady(); };
@@ -793,6 +708,13 @@ function renderWizard() {
 
 // Download progress shown inside steps 2 and 3, updated in place so typing in the "Other" field is not interrupted.
 function fillDl() {
+  const row = $("planDl");
+  if (row) {
+    const pct = engineState === "ready" ? 100 : Math.round(progress * 100);
+    row.hidden = engineState !== "loading" && (engineState !== "ready" || wz.mode === "settings");
+    row.style.setProperty("--p", pct + "%");
+    row.textContent = `${t("planDl")} ${pct}${LANG === "fr" ? " " : ""}%`;
+  }
   const box = $("wzDl");
   if (!box) return;
   const s = engineState;
@@ -840,6 +762,12 @@ function openSettings() {
   showWizard([1, 2], "settings");
 }
 
+function openChatUI() {
+  wizard.hidden = true; $("chatUI").hidden = false; fadeIn($("chatUI"));
+  window.Scene?.go("chat");
+  followScroll(chat);
+}
+
 // End of the settings steps. A different model replaces the one in memory; a new language restarts the conversation
 // in that language (from the position step).
 async function closeSettings(apply) {
@@ -861,7 +789,7 @@ async function closeSettings(apply) {
     if (langChanged) return restartChat();
   }
   applyTexts();
-  wizard.hidden = true; $("chatUI").hidden = false; fadeIn($("chatUI"));
+  openChatUI();
   refreshEngine();
 }
 
@@ -883,7 +811,7 @@ function startChat() {
   store.set("lang", LANG);
   buildContent(); applyTexts();
   if (semState === "ready") embedProfile().catch(e => console.error(e)); // after a language change
-  wizard.hidden = true; $("chatUI").hidden = false; fadeIn($("chatUI"));
+  openChatUI();
   botSay(F.welcome);
   if (wz.recruiting === "yes" && roleReady()) {
     chooseRole(wz.role === "other" ? customRole(wz.other.trim()) : P.roles.find(r => r.id === wz.role));
@@ -973,6 +901,7 @@ async function aiAnswer(q, qVec) {
   let text = "", tag = DEBUG ? debugInfo : "";
   try {
     markBusy("generate", current);
+    generating = true; calmScene();
     const stream = await engine.chat.completions.create({ messages, stream: true, temperature: 0.4, top_p: 0.9, max_tokens: BUDGET.maxTokens });
     let cut = false;
     for await (const chunk of stream) {
@@ -999,7 +928,8 @@ async function aiAnswer(q, qVec) {
     text = text || quickAnswer(q, qVec);
     tag = t("aiError");
   }
-  bubble.innerHTML = render(text) + (tag ? `<span class="tag">${esc(tag)}</span>` : "");
+  generating = false; calmScene();
+  bubble.innerHTML = render(text) + tagHtml(tag);
   bubble.classList.remove("cursor");
   history.push({ role: "assistant", content: text });
 }
@@ -1011,7 +941,7 @@ function afterAnswer(q) {
 
 form.onsubmit = e => { e.preventDefault(); ask(input.value); };
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(input.value); } });
-function autosize() { input.style.height = "46px"; input.style.height = Math.min(input.scrollHeight + 2, 140) + "px"; }
+function autosize() { input.style.height = "50px"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; }
 input.addEventListener("input", autosize);
 $("settingsBtn").onclick = openSettings;
 
