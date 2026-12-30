@@ -58,6 +58,13 @@ for (const lang of ["en", "fr"]) {
   console.log(`  ${lang.toUpperCase()}: ${of(OFF_PROFILE_QUESTIONS).length} off-profile, ${of(TEST_QUESTIONS).length + of(FOLLOW_UPS).length} covered questions checked`);
 }
 
+// ---------- Outdated terms ----------
+// Mattis asked on 2026-12-30 not to use "AMOA" any more. It may only remain in keywords, to recognise a recruiter's question.
+for (const lang of ["en", "fr"]) {
+  const shown = JSON.stringify(Retrieval.localize(PROFILE, PROFILE_FR, lang), (k, v) => (k === "keywords" || k === "match" ? undefined : v));
+  if (/\bA?MOA\b|ma[iî]trise d'ouvrage/i.test(shown)) fail(`${lang}: "AMOA" is still in the profile texts`);
+}
+
 // ---------- Guard against invented facts ----------
 console.log("\nGuard");
 const allowed = "Mattis worked at Fayat IT on around 80 websites with Clever Age. Jira, Kanban. LinkedIn https://www.linkedin.com/in/mattis-fernandez/";
