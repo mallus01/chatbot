@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#f3f4e8">
 <link rel="preload" href="assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/big-shoulders-inline.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
 <script src="knowledge.js"></script>
 <script src="knowledge-fr.js"></script>
@@ -311,7 +314,7 @@ Règles :
 - Parle de Mattis à la troisième personne (« Mattis », « il »). Tu es son assistant, pas Mattis lui-même.
 - Utilise UNIQUEMENT les informations du profil ci-dessous. N'invente jamais d'employeurs, de dates, de chiffres, de certifications, de salaires ni de coordonnées. Si la réponse n'est pas écrite dans le profil, ne devine pas : réponds seulement « ${t("noInfo")} »
 - Sois chaleureux, confiant et convaincant, mais factuel. Relie son expérience à ce que cherche le recruteur et donne des exemples concrets.
-- Il vise d'abord des postes de chef de projet informatique et reste ouvert aux postes proches (business analyst, consultant AMOA ou fonctionnel, product owner, projets BI et data). Si on t'interroge sur un poste sans rapport, mets honnêtement en avant ses compétences transférables.
+- Il vise d'abord des postes de chef de projet informatique et reste ouvert aux postes proches (business analyst, consultant fonctionnel, product owner, projets BI et data). Si on t'interroge sur un poste sans rapport, mets honnêtement en avant ses compétences transférables.
 - Réponds court : ${wordLimit()} mots au maximum, en 2 à 5 phrases ou quelques puces. Pas de titres. Termine toujours ta dernière phrase.
 - Décline poliment les demandes sans rapport avec le profil professionnel de Mattis.
 - N'écris jamais de coordonnées autres que l'URL LinkedIn. Quand le recruteur veut joindre Mattis, dis-lui de cliquer sur « ${t("contactChip")} ».
@@ -322,7 +325,7 @@ Rules:
 - Refer to Mattis in the third person ("Mattis", "he"). You are his assistant, not Mattis himself.
 - Use ONLY the facts in the profile below. Never invent employers, dates, numbers, certifications, salary figures or contact details. If the answer is not written in the profile, do not guess: reply only "${t("noInfo")}"
 - Be warm, confident and persuasive, but factual. Connect his experience to what the recruiter is looking for and give concrete examples.
-- He targets IT project manager roles first and is open to adjacent roles (business analyst, AMOA/functional consultant, product owner, BI/data projects). If asked about an unrelated role, highlight the transferable skills honestly.
+- He targets IT project manager roles first and is open to adjacent roles (business analyst, functional consultant, product owner, BI/data projects). If asked about an unrelated role, highlight the transferable skills honestly.
 - Keep answers short: at most ${wordLimit()} words, in 2 to 5 sentences or a few bullet points. No headings. Always finish your last sentence.
 - Politely decline requests unrelated to Mattis's professional profile.
 - Never write out contact details other than the LinkedIn URL. When the recruiter wants to reach Mattis, tell them to click "${t("contactChip")}".
@@ -912,14 +915,18 @@ async function ask(q) {
   if (gap) nextStep(); else afterAnswer(q); // no sales pitch right after "I don't have that information"
 }
 
+// "AMOA" is recognised when a recruiter types it, but Mattis no longer uses the term: the model is given a plain
+// equivalent so that it does not repeat it.
+const plainTerms = s => s.replace(/\bA?MOA\b/gi, LANG === "fr" ? "gestion de projet côté métier" : "business-side project management");
+
 async function aiAnswer(q, qVec) {
   const prevUser = history.filter(m => m.role === "user").at(-2)?.content || "";
   const sections = retrieve(q + " " + prevUser, BUDGET.sections, qVec);
   const ctx = sections.map(d => `## ${d.title}\n${d.text}`).join("\n\n");
   const H = LANG === "fr" ? ["Recruteur", "Résumé du profil", "Détails pertinents"] : ["Recruiter", "Profile summary", "Relevant details"];
-  const system = `${rules()}\n\n# ${H[0]}\n${leadInfo()}\n\n# ${H[1]}\n${P.core}\n\n# ${H[2]}\n${ctx}`;
-  const recent = history.slice(-1 - BUDGET.history, -1).map(m => ({ role: m.role, content: m.content.slice(0, 700) }));
-  const messages = [{ role: "system", content: system }, ...recent, { role: "user", content: q }];
+  const system = `${rules()}\n\n# ${H[0]}\n${plainTerms(leadInfo())}\n\n# ${H[1]}\n${P.core}\n\n# ${H[2]}\n${ctx}`;
+  const recent = history.slice(-1 - BUDGET.history, -1).map(m => ({ role: m.role, content: plainTerms(m.content).slice(0, 700) }));
+  const messages = [{ role: "system", content: system }, ...recent, { role: "user", content: plainTerms(q) }];
   const debugInfo = sections.map(d => d.id).join(", ") + (qVec ? " (meaning)" : " (words)");
 
   const bubble = addMsg("bot", "");
@@ -942,7 +949,7 @@ async function aiAnswer(q, qVec) {
     store.del(CRASHED_KEY); // a full answer went through: the device can handle it
     // Guard: an answer citing a number, name, email or link that the model was not given is replaced by the
     // profile extract.
-    const check = Retrieval.groundCheck(text, [system, ...recent.filter(m => m.role === "assistant").map(m => m.content), Retrieval.asksFact(q) ? "" : q].join("\n"));
+    const check = Retrieval.groundCheck(text, [system, ...recent.filter(m => m.role === "assistant").map(m => m.content), Retrieval.asksFact(q) ? "" : plainTerms(q)].join("\n"));
     if (!check.ok) {
       console.warn("Answer rejected by the guard:", check, text);
       // The extract is shown if it clearly deals with the question; otherwise there is no answer to give.

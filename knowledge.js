@@ -5,12 +5,12 @@
 
 window.PROFILE = {
   name: "Mattis Fernandez",
-  headline: "Junior IT Project Manager (business-side / AMOA) · Open to Business Analyst roles",
+  headline: "Junior IT Project Manager · Open to Business Analyst roles",
   location: "Paris, France · open to international positions",
   linkedin: "https://www.linkedin.com/in/mattis-fernandez/",
 
   // Always sent to the model.
-  core: `Mattis Fernandez is a junior IT project manager specialised in AMOA (the French term for the business-side project role that sits between business stakeholders and technical teams: gathering needs, writing specifications, steering vendors, testing and validating deliveries, training users). He holds the French RNCP level 7 (master's-level) title "Expert in Information Systems Management", Data & Fintech option, from Epitech Digital School, completed in 2025 through a 2-year work-study programme. Experience: Fayat IT (2024-2025, application maintenance and evolution of the Fayat group's corporate website platform, vendor steering, user training), AT Internet / Piano (2023-2024, digital analytics consultant in customer support and training), Laboratoires Pierre Fabre (2022 internship, digital project manager). From November 2025 to October 2026 he spent a year in Australia on a Working Holiday Visa, working in English every day in multicultural teams. He is looking for a permanent position as an IT project manager and is also open to adjacent roles such as business analyst, AMOA consultant, product/project owner or BI/data-oriented project roles. Available immediately, based in Paris and mobile internationally (eligible for the French V.I.E. international programme). Languages: French (native), English (B2, daily immersion in Australia). LinkedIn: https://www.linkedin.com/in/mattis-fernandez/`,
+  core: `Mattis Fernandez is a junior IT project manager. He works between business stakeholders and technical teams (gathering needs, writing specifications, steering vendors, testing and validating deliveries, training users). He holds the French RNCP level 7 (master's-level) title "Expert in Information Systems Management", Data & Fintech option, from Epitech Digital School, completed in 2025 through a 2-year work-study programme. Experience: Fayat IT (2024-2025, application maintenance and evolution of the Fayat group's corporate website platform, vendor steering, user training), AT Internet / Piano (2023-2024, digital analytics consultant in customer support and training), Laboratoires Pierre Fabre (2022 internship, digital project manager). From November 2025 to October 2026 he spent a year in Australia on a Working Holiday Visa, working in English every day in multicultural teams. He is looking for a permanent position as an IT project manager and is also open to adjacent roles such as business analyst, functional consultant, product/project owner or BI/data-oriented project roles. Available immediately, based in Paris and mobile internationally (eligible for the French V.I.E. international programme). Languages: French (native), English (B2, daily immersion in Australia). LinkedIn: https://www.linkedin.com/in/mattis-fernandez/`,
 
   sections: [
     {
@@ -23,7 +23,7 @@ window.PROFILE = {
     {
       id: "fayat",
       ask: "What did he do at Fayat IT?",
-      title: "Fayat IT – Web consultant / AMOA project manager (work-study, 2024-2025, Bordeaux)",
+      title: "Fayat IT – Web consultant / IT project manager (work-study, 2024-2025, Bordeaux)",
       keywords: ["fayat", "tma", "tme", "maintenance", "cms", "ibexa", "website", "usine", "site", "factory", "clever", "age", "agency", "vendor", "supplier", "subcontractor", "specification", "specifications", "requirements", "kanban", "testing", "validation", "acceptance", "uat", "stakeholder", "stakeholders", "subsidiaries", "construction", "project", "management", "coordination", "amoa"],
       text: `Fayat IT is the IT department of the Fayat Group, France's largest independent construction group (over 5 billion euros revenue, 22,000+ employees, 170 countries; Fayat IT supports 16,000+ users). Mattis worked in the team running the TMA/TME (third-party application maintenance and evolution) of the "Usine à Site", a centralised CMS (Ibexa) that lets the group's subsidiaries build and manage their own corporate websites (around 80 websites on the platform). His role: collect, analyse and categorise subsidiaries' requests (bug fixes, evolutions, user support); prioritise them; write functional and technical specifications for the external web agency Clever Age; plan and track the agency's work in Jira (Kanban); test and validate deliverables before production; communicate releases to subsidiaries. He ran a needs-gathering survey with subsidiaries to build the CMS roadmap, managed disagreements between stakeholders by finding compromises, and helped make the validation process more structured. His rigour in checking the vendor's work was regularly highlighted.`
     },
@@ -88,14 +88,14 @@ window.PROFILE = {
       ask: "What are his technical skills?",
       title: "Skills and tools",
       keywords: ["skill", "skills", "tool", "tools", "technical", "tech", "stack", "python", "sql", "c", "javascript", "html", "css", "docker", "git", "github", "linux", "power", "bi", "powerbi", "excel", "agile", "scrum", "jira", "confluence", "seo", "ui", "ux", "cms", "drupal", "wordpress", "code", "coding", "programming", "methodology", "certification", "certifications", "certified", "pmp", "psm", "prince2"],
-      text: `Project management: AMOA, Agile and Scrum, Kanban, Jira and Confluence, TMA/TME (application maintenance and evolution), web project steering, requirements gathering and specifications, vendor management, testing and acceptance, user training design, benchmarking and competitive analysis, business cases. Technical: Python, SQL, C, JavaScript, HTML, CSS, Docker, Git/GitHub, Linux; enough technical depth to discuss with developers credibly, analyse logs and debug tracking implementations. Data and tools: Power BI, Piano Analytics, Excel (pivot tables), CMS (Ibexa, Drupal, WordPress), SEO, UI/UX. Awareness of GDPR/ePrivacy compliance and web security good practices. He does not hold a formal project-management certification (such as PSM, PMP or PRINCE2) at the moment; his methods come from his degree programmes and hands-on practice. He is open to taking certifications if the role requires it.`
+      text: `Project management: Agile and Scrum, Kanban, Jira and Confluence, TMA/TME (application maintenance and evolution), web project steering, requirements gathering and specifications, vendor management, testing and acceptance, user training design, benchmarking and competitive analysis, business cases. Technical: Python, SQL, C, JavaScript, HTML, CSS, Docker, Git/GitHub, Linux; enough technical depth to discuss with developers credibly, analyse logs and debug tracking implementations. Data and tools: Power BI, Piano Analytics, Excel (pivot tables), CMS (Ibexa, Drupal, WordPress), SEO, UI/UX. Awareness of GDPR/ePrivacy compliance and web security good practices. He does not hold a formal project-management certification (such as PSM, PMP or PRINCE2) at the moment; his methods come from his degree programmes and hands-on practice. He is open to taking certifications if the role requires it.`
     },
     {
       id: "business-analyst",
       ask: "Is he a good fit for a business analyst role?",
       title: "Fit for business analyst and adjacent roles",
       keywords: ["business", "analyst", "ba", "analysis", "product", "owner", "po", "consultant", "functional", "requirements", "bi", "intelligence", "data", "fit", "suitable", "role", "roles", "position", "adjacent", "pmo"],
-      text: `Beyond IT project manager roles, Mattis is a strong fit for business analyst, AMOA/functional consultant, product owner or PMO-type roles, and data/BI-oriented projects. Evidence: at Fayat IT he gathered and formalised business needs from many subsidiaries (survey, meetings, shared channel), prioritised them, wrote specifications, and validated deliveries against requirements; at AT Internet he analysed client problems, logs and configurations, reproduced bugs and wrote precise escalations for developers and Product Owners; his degree is in Data & Fintech with hands-on data analysis (Python, Excel, Power BI, Piano Analytics). In his thesis he named three career directions that attract him: IT project management (MOA/AMOA, TMA, digital transformation), user-relationship / needs-gathering roles, and business intelligence and data management. Longer term he aims to grow toward managerial positions, and he would love to manage projects in fintech.`
+      text: `Beyond IT project manager roles, Mattis is a strong fit for business analyst, functional consultant, product owner or PMO-type roles, and data/BI-oriented projects. Evidence: at Fayat IT he gathered and formalised business needs from many subsidiaries (survey, meetings, shared channel), prioritised them, wrote specifications, and validated deliveries against requirements; at AT Internet he analysed client problems, logs and configurations, reproduced bugs and wrote precise escalations for developers and Product Owners; his degree is in Data & Fintech with hands-on data analysis (Python, Excel, Power BI, Piano Analytics). In his thesis he named three career directions that attract him: IT project management (application maintenance, digital transformation), user-relationship / needs-gathering roles, and business intelligence and data management. Longer term he aims to grow toward managerial positions, and he would love to manage projects in fintech.`
     },
     {
       id: "strengths",
@@ -141,7 +141,7 @@ window.PROFILE = {
     {
       id: "pitch", section: "strengths",
       q: ["Give me a 30-second pitch of Mattis.", "Who is Mattis?", "Summarize his profile.", "Tell me about Mattis.", "Can you introduce him?", "What is his background?"],
-      a: `Mattis is a junior **IT project manager** (business-side / AMOA) with a master's-level degree in Data & Fintech. Over two years of work-study, he first spent a year handling client support and training at AT Internet / Piano, a web analytics leader, then a year steering the maintenance and evolution of the Fayat group's website platform (around 80 sites) with an external agency. He then spent a year working in English in Australia. He is **available immediately** and open to relocation.`
+      a: `Mattis is a junior **IT project manager** with a master's-level degree in Data & Fintech. Over two years of work-study, he first spent a year handling client support and training at AT Internet / Piano, a web analytics leader, then a year steering the maintenance and evolution of the Fayat group's website platform (around 80 sites) with an external agency. He then spent a year working in English in Australia. He is **available immediately** and open to relocation.`
     },
     {
       id: "strengths", section: "strengths",
@@ -200,7 +200,7 @@ Colleagues also mention his calm under pressure and his positive attitude.`
     {
       id: "skills", section: "skills",
       q: ["What are his technical skills?", "What tools does he use?", "Does he know Agile or Scrum?", "Can he code?", "What is his tech stack?"],
-      a: `- **Project management**: AMOA, Agile/Scrum, Kanban, Jira, Confluence, specifications, vendor steering, testing and acceptance.
+      a: `- **Project management**: Agile/Scrum, Kanban, Jira, Confluence, specifications, vendor steering, testing and acceptance.
 - **Technical**: Python, SQL, C, JavaScript, HTML, CSS, Docker, Git, Linux.
 - **Data and tools**: Power BI, Piano Analytics, Excel (pivot tables), CMS (Ibexa, Drupal, WordPress), SEO, UI/UX.
 He also knows GDPR/ePrivacy compliance basics.`
@@ -213,7 +213,7 @@ He also knows GDPR/ePrivacy compliance basics.`
     {
       id: "business-analyst", section: "business-analyst",
       q: ["Is he a good fit for a business analyst role?", "Could he work as a business analyst?", "Is he open to other roles?", "Would he consider a product owner role?"],
-      a: `Yes. Beyond IT project manager roles, Mattis fits **business analyst**, AMOA/functional consultant, product owner and data/BI project roles. At Fayat IT he gathered and formalised business needs, wrote specifications and validated deliveries; at AT Internet he analysed client problems and wrote precise bug reports; and his degree is in Data & Fintech. Longer term he aims for managerial roles, ideally on fintech projects.`
+      a: `Yes. Beyond IT project manager roles, Mattis fits **business analyst**, functional consultant, product owner and data/BI project roles. At Fayat IT he gathered and formalised business needs, wrote specifications and validated deliveries; at AT Internet he analysed client problems and wrote precise bug reports; and his degree is in Data & Fintech. Longer term he aims for managerial roles, ideally on fintech projects.`
     },
     {
       id: "availability", section: "availability",
@@ -283,7 +283,7 @@ He is available immediately and open to relocation.`
 He is available immediately and open to relocation.`
     },
     {
-      id: "po", label: "Product Owner / AMOA",
+      id: "po", label: "Product Owner",
       match: /product owner|\bpo\b|product manag|scrum|agile|amoa|moa/i,
       focus: ["fayat", "atinternet", "atinternet-training", "skills"],
       pitch: `Mattis has worked right where a Product Owner sits. Three reasons he fits:

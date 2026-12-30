@@ -96,6 +96,7 @@ The chatbot is designed to lead to contact: a pitch tailored to the position, su
 | `semantic.js` | Loading of the search-by-meaning model |
 | `tests/` | Test questions and measurement script |
 | `tests.html` | In-browser measurement of the search by meaning and threshold tuning |
+| `favicon.ico`, `favicon.svg`, `apple-touch-icon.png` | Site icon, the same as on the portfolio |
 | `CNAME` | GitHub Pages custom domain |
 
 The content comes only from Mattis's CV and his two theses (a professional thesis on his two years of work-study, and a diploma thesis on finance without financial intermediaries).
