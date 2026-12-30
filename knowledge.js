@@ -23,7 +23,7 @@ window.PROFILE = {
     {
       id: "fayat",
       ask: "What did he do at Fayat IT?",
-      title: "Fayat IT – Web consultant / IT project manager (work-study, 2024-2025, Bordeaux)",
+      title: "Fayat IT – Web consultant / project manager (work-study, 2024-2025, Bordeaux)",
       keywords: ["fayat", "tma", "tme", "maintenance", "cms", "ibexa", "website", "usine", "site", "factory", "clever", "age", "agency", "vendor", "supplier", "subcontractor", "specification", "specifications", "requirements", "kanban", "testing", "validation", "acceptance", "uat", "stakeholder", "stakeholders", "subsidiaries", "construction", "project", "management", "coordination", "amoa"],
       text: `Fayat IT is the IT department of the Fayat Group, France's largest independent construction group (over 5 billion euros revenue, 22,000+ employees, 170 countries; Fayat IT supports 16,000+ users). Mattis worked in the team running the TMA/TME (third-party application maintenance and evolution) of the "Usine à Site", a centralised CMS (Ibexa) that lets the group's subsidiaries build and manage their own corporate websites (around 80 websites on the platform). His role: collect, analyse and categorise subsidiaries' requests (bug fixes, evolutions, user support); prioritise them; write functional and technical specifications for the external web agency Clever Age; plan and track the agency's work in Jira (Kanban); test and validate deliverables before production; communicate releases to subsidiaries. He ran a needs-gathering survey with subsidiaries to build the CMS roadmap, managed disagreements between stakeholders by finding compromises, and helped make the validation process more structured. His rigour in checking the vendor's work was regularly highlighted.`
     },
